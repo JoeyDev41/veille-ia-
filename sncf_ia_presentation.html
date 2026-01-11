@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SNCF & Intelligence Artificielle</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    overflow: hidden;
+    height: 100vh;
+}
+
+.presentation {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.slide {
+    width: 100%;
+    max-width: 1400px;
+    height: 88vh;                 /* + hauteur utile */
+    max-height: 920px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    padding: 40px 55px;           /* padding réduit */
+    display: none;
+    flex-direction: column;
+    position: relative;
+    overflow-y: auto;
+}
+
+.slide.active {
+    display: flex;
+    animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #c00000, #1b8f3a);
+}
+
+h1 {
+    font-size: 3.5em;            /* légèrement réduit */
+    color: #c00000;
+    margin-bottom: 18px;
+    text-align: center;
+    line-height: 1.15;
+}
+
+h2 {
+    font-size: 2.4em;            /* réduit */
+    color: #c00000;
+    margin-bottom: 25px;
+    border-bottom: 4px solid #1b8f3a;
+    padding-bottom: 12px;
+}
+
+h3 {
+    font-size: 1.45em;
+    color: #c00000;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+p, li {
+    font-size: 1.15em;           /* clé anti-débordement */
+    line-height: 1.55;
+    color: #e0e0e0;
+    margin-bottom: 10px;
+}
+
+ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+ul li {
+    padding-left: 34px;
+    position: relative;
+    margin-bottom: 14px;
+}
+
+ul li::before {
+    content: '🚄';
+    position: absolute;
+    left: 0;
+    font-size: 1.2em;
+}
+
+.highlight {
+    background: #1b8f3a;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.controls {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 1000;
+}
+
+button {
+    padding: 15px 36px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #c00000, #1b8f3a);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+}
+
+.slide-number {
+    position: absolute;
+    bottom: 22px;
+    right: 40px;
+    font-size: 1.2em;
+    color: #aaaaaa;
+    font-weight: bold;
+}
+
+.logo {
+    position: absolute;
+    top: 22px;
+    right: 40px;
+    font-size: 2em;
+    font-weight: bold;
+    color: #1b8f3a;
+}
+
+.content-box {
+    background: linear-gradient(135deg, #111111 0%, #1f1f1f 100%);
+    padding: 18px 22px;
+    border-radius: 12px;
+    margin: 12px 0;
+    border-left: 6px solid #c00000;
+    min-height: unset;           /* FIX MAJEUR */
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 15px;
+    align-items: flex-start;     /* évite étirement */
+}
+
+.icon {
+    font-size: 3.6em;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.footer-note {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 1.05em;
+    color: #aaaaaa;
+    font-style: italic;
+    text-align: center;
+}
+
+.avantages-box,
+.inconvenients-box {
+    padding: 20px 24px;
+    border-radius: 12px;
+    min-height: unset;           /* FIX MAJEUR */
+}
+
+.avantages-box {
+    background: linear-gradient(135deg, #0f3d1f 0%, #1b8f3a 100%);
+    border-left: 6px solid #1b8f3a;
+}
+
+.inconvenients-box {
+    background: linear-gradient(135deg, #3a0000 0%, #6b0000 100%);
+    border-left: 6px solid #c00000;
+}
+
+.slide-titre {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 1.45em;
+    color: #aaaaaa;
+    margin-top: 25px;
+}
+
+.author-info {
+    font-size: 1.2em;
+    color: #888888;
+    margin-top: 45px;
+}
+
+.slide::-webkit-scrollbar {
+    width: 8px;
+}
+
+.slide::-webkit-scrollbar-thumb {
+    background: #c00000;
+    border-radius: 10px;
+}
+
+</style>
+
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Page de titre -->
+        <div class="slide slide-titre active">
+            <div class="logo">SNCF</div>
+            <div class="icon">🚄🤖</div>
+            <h1>Intelligence Artificielle<br>& SNCF</h1>
+            <p class="subtitle">Comment l'IA transforme le transport ferroviaire</p>
+            <p class="author-info">Veille technologique - Développement Web</p>
+            <div class="slide-number">1/10</div>
+        </div>
+
+        <!-- Slide 2: Introduction -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Introduction</h2>
+            <div class="content-box">
+                <h3>Contexte</h3>
+                <p>La SNCF transporte <span class="highlight">15 000 trains par jour</span> et gère un réseau complexe de 30 000 km de voies ferrées.</p>
+            </div>
+            <div class="content-box">
+                <h3>Problématique</h3>
+                <p>Comment l'Intelligence Artificielle peut-elle améliorer l'efficacité opérationnelle, la sécurité et l'expérience voyageur dans le secteur ferroviaire ?</p>
+            </div>
+            <div class="content-box">
+                <h3>Objectif de la présentation</h3>
+                <p>Explorer les applications concrètes de l'IA à la SNCF, analyser les bénéfices et identifier les enjeux de conformité liés au RGPD.</p>
+            </div>
+            <div class="slide-number">2/10</div>
+        </div>
+
+        <!-- Slide 3: Domaines d'application -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Domaines d'application de l'IA</h2>
+            <div class="two-columns">
+                <div class="content-box">
+                    <h3>🔧 Maintenance Prédictive</h3>
+                    <ul>
+                        <li>Prédiction des pannes avant qu'elles surviennent</li>
+                        <li>Optimisation des interventions</li>
+                        <li>Réduction des coûts de 20-30%</li>
+                    </ul>
+                </div>
+                <div class="content-box">
+                    <h3>🎫 Expérience Client</h3>
+                    <ul>
+                        <li>Chatbots et assistants virtuels</li>
+                        <li>Tarification dynamique intelligente</li>
+                        <li>Personnalisation des services</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="two-columns" style="margin-top: 20px;">
+                <div class="content-box">
+                    <h3>🚦 Gestion du Trafic</h3>
+                    <ul>
+                        <li>Optimisation des horaires en temps réel</li>
+                        <li>Gestion automatique des perturbations</li>
+                    </ul>
+                </div>
+                <div class="content-box">
+                    <h3>🛡️ Sécurité</h3>
+                    <ul>
+                        <li>Surveillance vidéo intelligente</li>
+                        <li>Détection d'anomalies</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="slide-number">3/10</div>
+        </div>
+
+        <!-- Slide 4: Maintenance Prédictive -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Exemple 1 : Maintenance Prédictive</h2>
+            <div class="icon">🔧⚙️</div>
+            <div class="content-box">
+                <h3>Technologie utilisée</h3>
+                <p>Machine Learning et analyse de données issues de <span class="highlight">capteurs IoT</span> installés sur les trains et l'infrastructure (température, vibrations, usure des freins, état des rails).</p>
+            </div>
+            <div class="content-box">
+                <h3>Fonctionnement</h3>
+                <p>Les algorithmes d'IA analysent des millions de données en temps réel pour détecter des patterns anormaux et prédire les défaillances potentielles avant qu'elles ne causent une panne.</p>
+            </div>
+            <div class="content-box">
+                <h3>Bénéfices concrets</h3>
+                <ul>
+                    <li>Réduction de 30% des pannes imprévues</li>
+                    <li>Diminution des coûts de maintenance de 25%</li>
+                    <li>Amélioration de la ponctualité des trains</li>
+                </ul>
+            </div>
+            <div class="slide-number">4/10</div>
+        </div>
+
+        <!-- Slide 5: Assistant virtuel -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Exemple 2 : Assistant Virtuel</h2>
+            <div class="icon">💬🤖</div>
+            <div class="content-box">
+                <h3>Solution mise en place</h3>
+                <p>Chatbot intelligent basé sur le <span class="highlight">Natural Language Processing (NLP)</span> disponible sur le site SNCF, l'application mobile et les bornes en gare.</p>
+            </div>
+            <div class="content-box">
+                <h3>Capacités</h3>
+                <ul>
+                    <li>Réservation de billets 24h/24</li>
+                    <li>Information en temps réel sur les retards et perturbations</li>
+                    <li>Recommandations personnalisées d'itinéraires</li>
+                    <li>Gestion des réclamations et remboursements</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>Impact</h3>
+                <p>Traite plus de <span class="highlight">50 000 conversations par jour</span>, décharge les centres d'appels de 40% et améliore la satisfaction client de 15%.</p>
+            </div>
+            <div class="slide-number">5/10</div>
+        </div>
+
+        <!-- Slide 6: Optimisation du trafic -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Exemple 3 : Optimisation du Trafic</h2>
+            <div class="icon">🚦📊</div>
+            <div class="content-box">
+                <h3>Système intelligent de régulation</h3>
+                <p>Utilisation d'<span class="highlight">algorithmes d'optimisation</span> et de deep learning pour gérer la circulation de 15 000 trains quotidiens sur le réseau national.</p>
+            </div>
+            <div class="content-box">
+                <h3>Fonctionnalités clés</h3>
+                <ul>
+                    <li>Ajustement automatique des horaires en cas de perturbation</li>
+                    <li>Prédiction des zones de congestion</li>
+                    <li>Optimisation de la consommation énergétique</li>
+                    <li>Réduction des temps d'attente en gare</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>Résultats</h3>
+                <p>Amélioration de 10% de la ponctualité, réduction de 15% de la consommation d'énergie et meilleure gestion des situations de crise.</p>
+            </div>
+            <div class="slide-number">6/10</div>
+        </div>
+
+        <!-- Slide 7: Interview -->
+     <div class="slide">
+    <div class="logo">SNCF</div>
+    <h2>Retour d'Interview</h2>
+    <div class="icon">🎤</div>
+
+    <div class="content-box">
+        <h3>Profil interviewé</h3>
+        <p><strong>Lambert Christophe</strong>, Cadre service Caténaire (25 ans d'expérience)</p>
+    </div>
+
+    <div class="content-box">
+        <h3>Questions & Réponses – IA et Caténaires</h3>
+        <ul>
+            <li><strong>Q1 – Maintenance prédictive :</strong> Est-ce que l'IA est utilisée pour anticiper les pannes ?<br>
+                <strong>R :</strong> Oui, l’IA analyse les historiques de maintenance et les capteurs pour prévoir les défaillances et intervenir avant les incidents.
+            </li>
+            <li><strong>Q2 – Analyse d’images :</strong> L’IA peut-elle détecter automatiquement des défauts sur les caténaires ?<br>
+                <strong>R :</strong> Oui, via drones et trains d’inspection, l’IA repère fissures et usures précoces, priorisant les interventions.
+            </li>
+            <li><strong>Q3 – Planification :</strong> Comment l’IA aide-t-elle à planifier les chantiers et ressources ?<br>
+                <strong>R :</strong> Elle optimise les plannings selon les contraintes opérationnelles, réduisant les perturbations et améliorant l’efficacité.
+            </li>
+            <li><strong>Q4 – Sécurité :</strong> L’IA peut-elle améliorer la sécurité des agents ?<br>
+                <strong>R :</strong> Oui, en détectant automatiquement les situations à risque et en générant des alertes, complétant la vigilance humaine.
+            </li>
+            <li><strong>Q5 – Limites :</strong> Quelles sont les limites de l’IA dans ce domaine critique ?<br>
+                <strong>R :</strong> L’IA reste un outil d’aide à la décision. Les décisions finales restent humaines, surtout pour la sécurité.
+            </li>
+        </ul>
+    </div>
+
+    <div class="footer-note">Interview réalisée en décembre 2025</div>
+    <div class="slide-number">7/10</div>
+</div>
+
+
+        <!-- Slide 8: RGPD et Conformité -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Enjeux RGPD & Conformité</h2>
+            <div class="icon">🔒⚖️</div>
+            <div class="content-box">
+                <h3>Données collectées par l'IA</h3>
+                <ul>
+                    <li>Données personnelles des voyageurs (historique d'achats, préférences)</li>
+                    <li>Données de géolocalisation via l'application mobile</li>
+                    <li>Images de vidéosurveillance dans les gares et trains</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>Mesures de conformité RGPD</h3>
+                <ul>
+                    <li><strong>Transparence :</strong> Information claire sur l'utilisation des données</li>
+                    <li><strong>Consentement :</strong> Opt-in pour la collecte de données non essentielles</li>
+                    <li><strong>Minimisation :</strong> Collecte uniquement des données nécessaires</li>
+                    <li><strong>Sécurité :</strong> Chiffrement et anonymisation des données sensibles</li>
+                    <li><strong>Droits :</strong> Accès, rectification et suppression facilités</li>
+                </ul>
+            </div>
+            <div class="slide-number">8/10</div>
+        </div>
+
+        <!-- Slide 9: Avantages/Inconvénients -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Analyse Critique</h2>
+            <div class="two-columns">
+                <div class="avantages-box">
+                    <h3>✅ Avantages</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Amélioration significative de la ponctualité</li>
+                        <li>Réduction des coûts opérationnels (20-30%)</li>
+                        <li>Expérience client personnalisée</li>
+                        <li>Sécurité renforcée</li>
+                        <li>Impact environnemental réduit</li>
+                    </ul>
+                </div>
+                <div class="inconvenients-box">
+                    <h3>⚠️ Inconvénients & Risques</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Investissements initiaux élevés (millions d'euros)</li>
+                        <li>Risques de cyberattaques et de piratage</li>
+                        <li>Complexité d'intégration avec les systèmes anciens</li>
+                        <li>Dépendance technologique accrue</li>
+                        <li>Questions éthiques sur la surveillance</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="critique-footer">
+                <p><strong>Avis personnel :</strong> L'IA représente un levier de transformation majeur pour la SNCF. Bien que les investissements soient conséquents, les bénéfices en termes d'efficacité et d'expérience client sont indéniables. La clé du succès réside dans l'équilibre entre innovation et respect de la vie privée.</p>
+            </div>
+            <div class="slide-number">9/10</div>
+        </div>
+
+        <!-- Slide 10: Conclusion -->
+        <div class="slide">
+            <div class="logo">SNCF</div>
+            <h2>Conclusion</h2>
+            <div class="icon">🎯</div>
+            <div class="content-box">
+                <h3>Synthèse</h3>
+                <p>L'Intelligence Artificielle est devenue un <span class="highlight">pilier stratégique</span> pour la SNCF, touchant tous les aspects du transport ferroviaire : maintenance, sécurité, gestion du trafic et expérience client.</p>
+            </div>
+            <div class="content-box">
+                <h3>Perspectives d'avenir</h3>
+                <ul>
+                    <li>Développement de la conduite autonome des trains</li>
+                    <li>IA générative pour le service client</li>
+                    <li>Jumeaux numériques pour la simulation et l'optimisation</li>
+                    <li>Décarbonation assistée par IA</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>Message clé</h3>
+                <p>L'IA n'est pas une fin en soi mais un <span class="highlight">moyen de servir les voyageurs</span> avec plus d'efficacité, de sécurité et de respect de l'environnement, tout en garantissant la protection des données personnelles.</p>
+            </div>
+            <div class="slide-number">10/10</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="changeSlide(-1)">◀ Précédent</button>
+        <button id="nextBtn" onclick="changeSlide(1)">Suivant ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            slides[currentSlide].scrollTop = 0;
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentSlide > 0) changeSlide(-1);
+            if (e.key === 'ArrowRight' && currentSlide < slides.length - 1) changeSlide(1);
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
